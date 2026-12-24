@@ -2,10 +2,10 @@
 
 An interactive page, in Chinese: https://utsgjohnsonsong.github.io/slices/
 
-It compares 167 philosophical systems and keeps the 49 rated with the highest confidence, then asks of each one where it looks from, what it says, and what it is related to.
+Forty-nine ways of seeing the world lie on one stretch of water. Each word opens into a few ideas, each idea has a moving figure, its sources and its ties to the others. The same words can be gathered by position, by way of attending, by land and age, and by what they dispute.
 
-This is a first draft. Every score, typing and choice is a first-pass rating by language models. Nobody has checked the ratings one by one yet. The page explains the method and its weak points near the end.
+The 49 were chosen out of 167 philosophical systems. The notes (考) give the method, the tests and the numbers, with their weak points. Every score, typing and choice is a first-pass rating by language models. Nobody has checked the ratings one by one yet.
 
-Plain HTML, CSS and JavaScript, with no build step here. `index.html` and the three JSON files are generated elsewhere, so edits made here will be overwritten.
+Plain HTML, CSS and JavaScript, no libraries, no build step here. The files are put together elsewhere, so edits made here will be overwritten.
 
 By Zekun Song, https://zekunsong.com

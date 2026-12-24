@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>考　真理的切片</title>
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#eef1ee">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#11181a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" id="fonts" media="print" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,500;1,400;1,500&display=swap">
+<link rel="stylesheet" href="style.css?v=4a3b2813">
+</head>
+<body>
+<header id="bar">
+  <a href="../index.html#all" aria-label="归：回到水面">归</a>
+  <a href="#open">考</a>
+  <div id="lens" role="radiogroup" aria-labelledby="lens-t"><p id="lens-t">颜色</p><label title="甲　看着学说判"><input type="radio" name="lens" value="type" autocomplete="off" checked aria-label="甲，看着学说判"><span>甲</span></label><label title="乙　读匿名生平，认出了人"><input type="radio" name="lens" value="typeKnown" autocomplete="off" aria-label="乙，读匿名生平，认出了人"><span>乙</span></label><label title="丙　读匿名生平，多半没认出人"><input type="radio" name="lens" value="typeBlind" autocomplete="off" aria-label="丙，读匿名生平，多半没认出人"><span>丙</span></label></div>
+  <label id="seek"><input id="find" list="names" placeholder="找一家，比如 庄子" aria-label="找一套哲学或一个人" autocomplete="off"><datalist id="names"></datalist><span id="miss" role="status" hidden></span></label>
+</header>
+
+<main id="book">
+  <div id="stage" class="quiet">
+    <div id="plot" tabindex="0" role="application" aria-label="49 片哲学的图" aria-description="方向键换一家，回车看详情。命题二里，空格放大这一瓣"><canvas id="cv"></canvas><svg id="over" aria-hidden="true"></svg><div id="lay" aria-hidden="true"></div><p id="wait">正在载入<span>等太久的话，刷新一下</span></p><button type="button" id="back" hidden></button><div id="tip" aria-hidden="true"></div></div>
+    <div id="card" role="group" aria-label="选中的一家"></div>
+  </div>
+  <nav id="rail" aria-label="全页的公设、定义和命题"></nav>
+
+  <article id="text">
+    <section class="u" id="open">
+      <h1>考</h1>
+      <div>
+        <p class="lead">四十九片从哪里来，凭什么留下，彼此怎样相关，都在这里。</p>
+        <p>这里只留把握最高的 49 片。每一片都追问三件事：它从哪里看，它说了什么，又和什么有关。</p>
+        <p>先说结论。从一个人的看法，目前还推不出他的立场。八个因素里，传统说明得最多，也只占 8%。</p>
+        <details class="note"><summary>怎么读</summary><p>写法仿照斯宾诺莎的《伦理学》。先立公设和定义，再推命题，每一条都标出依据。</p><p>图里上色的，始终是同一组 49 片，灰点是没留下的。读到哪一条，它们就拼成哪一种图。点一片，看它是谁。</p></details>
+      </div>
+    </section>
+
+    <section class="u" id="a1"><h3><b>公设一</b>凡学说，都有人说出。</h3>
+      <p class="echo" data-echo="dilthey">各种世界观，都出自不同的生命体验。</p></section>
+
+    <section class="u" id="a2"><h3><b>公设二</b>凡看见，都从某处看见。</h3>
+      <p>月亮从来没有缺过。看见的圆缺，由站的位置定。</p>
+      <p class="echo" data-echo="merleau">看，总是从某个地方看。</p>
+      <details class="note"><summary>注</summary><p>公设是出发点，本页不证明它们。</p></details></section>
+
+    <section class="u" id="d1"><h3><b>定义一</b>切片 <i>slice</i></h3>
+      <p>在它管得到的范围里说对了，又不是全部，这样的学说叫<dfn>切片</dfn>。要过四关。</p>
+      <dl class="steps">
+        <div data-step="test:0"><dt>事实</dt><dd>和已经查明的事实合得上。</dd></div>
+        <div data-step="test:1"><dt>反驳</dt><dd>最强的反驳推不翻它，只划出它管不到的地方。</dd></div>
+        <div data-step="test:2"><dt>别处</dt><dd>没有往来的人，自己也走到了它。</dd></div>
+        <div data-step="test:3"><dt>查证</dt><dd>不必先信哪个权威，谁都能试。</dd></div>
+        <div data-step="test:4"><dt>留下</dt><dd>167 家里，把握最高的 49 家留了下来。</dd></div>
+      </dl>
+      <p class="echo" data-echo="popper">学说证实不了，只能看它经不经得起反驳。</p>
+      <details class="note"><summary>注</summary>
+        <p>四关的标准，和 49 这个数目，都在打分以前写定。<dfn>把握</dfn>，是评分者估计它的核心在自己的范围里说对了的可能。</p>
+        <p>两位评分者互相看不到，各给四关打分，再给一个把握。两人先平均，再在四关的分和把握里取低的那个。结果每一家都是把握更低，所以名单由把握定。</p>
+        <p>最高的是兵家，91%。最低的是墨家，63%。没有一家到 100%。</p>
+        <p>四关自己也有立场，偏向人人能查的说法，靠修行亲证的学说在这里吃亏。见命题十二。</p>
+        <p>禅宗、阳明心学、康德和亚里士多德没有留下，是因为两位评分者的把握不够。没留下，不等于错。</p>
+        <p>两位评分者都是语言模型，还没有人工核对。</p></details></section>
+
+    <div class="part"><h2>一　从哪里看</h2></div>
+
+    <section class="u" id="d2"><h3><b>定义二</b>注意 <i>attention</i></h3>
+      <p>在某一刻，把一样东西取作当前对象，叫<dfn>注意</dfn>。一次注意有四层。</p>
+      <dl class="steps">
+        <div data-step="layer:0"><dt>现场</dt><dd>现在可以独立核对的事。</dd></div>
+        <div data-step="layer:1"><dt>反应</dt><dd>事情刚发生时，自己身上先出现的感觉、紧张、熟悉感或方向感。</dd></div>
+        <div data-step="layer:2"><dt>对象</dt><dd>注意正在处理的那一件。它可以来自现场、反应、记忆或想象。</dd></div>
+        <div data-step="layer:3"><dt>判断</dt><dd>对这个对象形成的暂时认定。</dd></div>
+      </dl></section>
+
+    <section class="u" id="d3"><h3><b>定义三</b>三次二分 <i>three cuts</i></h3>
+      <p>注意可以对半分三次。</p>
+      <dl class="steps">
+        <div data-step="cut:1"><dt>第一次</dt><dd>正在<dfn>观察</dfn>，还是正在<dfn>判断</dfn>。</dd></div>
+        <div data-step="cut:2"><dt>第二次</dt><dd>观察分两种：<dfn>感觉</dfn>贴近有具体指向的情形，<dfn>直觉</dfn>看关系、可能和整体的方向。判断也分两种：<dfn>思考</dfn>借定义、条件或关系来标记对象，<dfn>情感</dfn>借熟悉感和意义来认定对象。</dd></div>
+        <div data-step="cut:3"><dt>第三次</dt><dd>注意落在哪里。观察时，<dfn>向内</dfn>是看自己的反应，<dfn>向外</dfn>是看外物和它的变化。判断时，向内是围着对象本身，向外是回头看对象在自己身上引起的反应。</dd></div>
+      </dl>
+      <details class="note"><summary>注</summary><p>这样分，取自太极 MBTI。荣格 1921 年的<a href="https://psychclassics.yorku.ca/Jung/types.htm">原文</a>不同：判断的那四种，他说外倾以客观的材料为准，内倾以主观的因素为准，和这里正好相反。</p></details></section>
+
+    <section class="u" id="p1"><h3><b>命题一</b>一次注意对半分三次，恰好得到八种。</h3>
+      <p class="mark"><b class="firm">证</b>由公设和定义推出</p>
+      <p>每一次都只有两半。二乘二，再乘二，是八。不会多，也不会少。</p>
+      <p class="echo">易有太极，是生两仪，两仪生四象，四象生八卦。<cite>《系辞上》</cite></p></section>
+
+    <section class="u" id="d4"><h3><b>定义四</b>八种看法 <i>ways of attending</i></h3>
+      <p><dfn>看法</dfn>在这里指看的方式，不指意见。每一种，都是上面三次选择合起来的结果。</p>
+      <dl class="steps eight" id="eight"></dl></section>
+
+    <section class="u" id="d5"><h3><b>定义五</b>判定看法 <i>typing</i></h3>
+      <p>提出者最常用的那种看法，记作这套哲学的看法。它有一个<dfn>帮手</dfn>，是第二常用的一种，种类和方向都和它相反。图上的颜色，按最常用的那一种来涂。每个人都拿去判了三遍。</p>
+      <dl class="steps">
+        <div data-step="lens:type"><dt>甲</dt><dd>看着学说判。这是用学说说明学说，有循环，只能当上限。</dd></div>
+        <div data-step="lens:typeKnown"><dt>乙</dt><dd>读匿名的生平判。另做一次认人测验，同一个模型认出了 98% 的人。</dd></div>
+        <div data-step="lens:typeBlind"><dt>丙</dt><dd>还是读匿名的生平，换一个模型，其中 80 份还写得更含糊。它只认出 17%，最公平。</dd></div>
+      </dl>
+      <details class="note"><summary>注</summary><p>判的都是语言模型，还没有人工核对。页面顶上的甲、乙、丙，随时可以换。</p><p>两位读者都判不出的，乙有 9 家，丙有 11 家，图上是灰色。</p></details></section>
+
+    <section class="u" id="p2"><h3><b>命题二</b>每一片，都可以追到一种看法。</h3>
+      <p class="mark"><b class="firm">观</b>一种看图的办法</p>
+      <p>有人说出它，就当这个人有一种最常用的看法。点任何一片，金线会沿着裂纹走回圆心，圆心写着它的看法。点圆边上的名字，可以把那一瓣放大。</p>
+      <p class="echo" data-echo="buddha">心为法本，心尊心使。<cite>《法句经》</cite></p></section>
+
+    <div class="part"><h2>二　说了什么</h2></div>
+
+    <section class="u" id="d6"><h3><b>定义六</b>争论 <i>dispute</i></h3>
+      <p>两端都有人站的一个问题，叫一场<dfn>争论</dfn>。这里取了十四场。点一场，看留下的 49 片怎么站。</p>
+      <div class="fig" id="f-disputes"></div>
+      <details class="note"><summary>注</summary><p>每套哲学在每一场里得一个分数，从左端的 −2 到右端的 +2，没有表态就空着。两位评分者互相看不到，取平均。两遍的相关是 0.95。两位是同一类模型，所以这只说明前后一致。</p></details></section>
+
+    <section class="u" id="d7"><h3><b>定义七</b>根本问题 <i>root question</i></h3>
+      <p>几场争论的答案常常一起变，就当它们在问同一件事。这件事叫<dfn>根本问题</dfn>。</p>
+      <p>图里每根针是一场争论。两根针靠得越近，两场的答案大体上越是一起变。</p></section>
+
+    <section class="u" id="p3"><h3><b>命题三</b>十四场争论背后，至少有三个问题。</h3>
+      <p class="mark"><b class="firm">据</b>这批数据支持</p>
+      <p>十四根针收成三束。只留下这三束，还能留住全部差别的 63%。第四束更细，问的是个人和群体谁在先，这里没有取。</p>
+      <ol class="asks"><li><b>一问</b>根在哪里，彼处还是此处？</li><li><b>二问</b>凭什么知道，说理还是亲证？</li><li><b>三问</b>我是什么，独立的一个，还是整体的一部分？</li></ol>
+      <div class="fig" id="f-loads"></div>
+      <p class="echo" data-echo="heraclitus">看不见的联系，强过看得见的。<cite>残篇 54</cite></p>
+      <details class="note"><summary>注</summary><p>三个问题的名字，是看过结果以后起的。第三问捆得松一些。第四束用洗牌看不出来，换一种更灵敏的算法就看得出。</p><p>只用西方的学说来算，三个问题照样出来。只用东方的学说，前两个还在，第三个换成了第四束那一问：个人和群体谁在先。随便抽同样多家来算，很少会这样。</p><p>争论的清单是我们选的。换一份清单，根本问题可能不同。</p></details></section>
+
+    <section class="u" id="d8"><h3><b>定义八</b>立场 <i>stance</i></h3>
+      <p>对三个根本问题各取一边，叫一个<dfn>立场</dfn>。三次二分，又得八种。</p>
+      <dl class="poles">
+        <div><dt>彼处</dt><dd>最后的根据，在经验到的世界背后或之上。</dd></div><div><dt>此处</dt><dd>最后的根据，就在经验到的世界里。</dd></div>
+        <div><dt>说理</dt><dd>真理靠论证得到，而且说得清。</dd></div><div><dt>亲证</dt><dd>真理靠亲身经历得到，话说不尽。</dd></div>
+        <div><dt>独立</dt><dd>有一个真实的我，能自己做主。</dd></div><div><dt>一体</dt><dd>我属于更大的整体，或者本来无我。</dd></div>
+      </dl>
+      <p>三个得分合起来是一个方向，所以每一片都落在球面上。隔的度数越小，两家在这三问上越接近。离得最远的一片，叫<dfn>正对面</dfn>。拖动图，球会转。</p>
+      <details class="note"><summary>注</summary><p>每套哲学在三个问题上各有一个得分，由相关的几场争论合成。球面只留下这三个得分的方向，丢掉了另外 37% 的差别，也不分主张的轻重。</p></details></section>
+
+    <section class="u" id="p4"><h3><b>命题四</b>八个方向，都有人站，也都有切片留下。</h3>
+      <p class="mark"><b class="firm">据</b>这批数据支持</p>
+      
+      <dl class="steps">
+        <div data-step="view:0"><dt>八方</dt><dd>167 家里，最少的一方有 16 家，最多的有 27 家。留下的 49 片，也占满了八方。</dd></div>
+        <div data-step="view:1"><dt>对面</dt><dd>每一片都有正对面，透过球就能看见。可是争论过的两家，多半不在对面。167 家的名单里，有一半隔不到 91 度，和随便两家一样。</dd></div>
+      </dl>
+      <p class="echo" data-echo="zhuangzi">彼亦一是非，此亦一是非。<cite>《齐物论》</cite></p>
+      <details class="note"><summary>注</summary><p>在球面上随便指一点，24 度以内必有一家。随便撒 167 个点，也差不多是这样，所以这里只说没有哪个方向空着。</p><p>留得最少的两方，都在彼处和亲证这一边：原有 40 家，只留下 4 家。它们在第四关低得最多，事实和反驳两关也偏低。</p></details></section>
+
+    <section class="u" id="p5"><h3><b>命题五</b>留下的切片，仍然站在争论的两边。</h3>
+      <p class="mark"><b class="firm">据</b>这批数据支持</p>
+      <p>十四场争论，每一场的两边都有切片，最少的一边也有 7 片。</p>
+      <div class="fig" id="f-sides"></div>
+      <p>大图里的河水，画的是全部 167 家。</p>
+      <p>两片管的范围不同，就不矛盾。范围重叠的地方，还得再争。</p>
+      <p class="echo" data-echo="nagarjuna">不常亦不断，不一亦不异。<cite>《中论》</cite></p></section>
+
+    <div class="part"><h2>三　和什么有关</h2></div>
+
+    <section class="u" id="d9"><h3><b>定义九</b>六画 <i>six lines</i></h3>
+      <p>三次二分得八种看法，三个问题得八种立场。合起来，一套哲学正好写成<dfn>六画</dfn>。下三画记它从哪里看，上三画记它站在哪里。</p>
+      <div class="fig" id="f-six"></div>
+      <details class="note"><summary>注</summary><p>只借卦的形状，不取卦义。</p></details></section>
+
+    <section class="u" id="d10"><h3><b>定义十</b>八个因素 <i>factors</i></h3>
+      <p>可能左右一个人学说的八样东西。点一样，看它们怎么分堆。</p>
+      <div class="fig" id="f-factors"></div></section>
+
+    <section class="u" id="d11"><h3><b>定义十一</b>说明了多少 <i>share explained</i></h3>
+      <p>把十四场争论里的全部差别，当作一百格。知道一个因素以后，能多解释几格，就说它<dfn>说明</dfn>了几格。</p>
+      <details class="note"><summary>注</summary><p>几个因素都能解释的格子，由它们公平分账，用的是夏普利值（Shapley value）。算看法的分量时，用的是全部 167 家里判得出丙的 156 家。</p></details></section>
+
+    <section class="u" id="d12"><h3><b>定义十二</b>运气线 <i>luck line</i></h3>
+      <p>把要查的标签打乱，重新发一遍，再算一次。重复几千次，只有 5% 的次数能高过的那条线，叫<dfn>运气线</dfn>。过了线，才算看见了东西。</p>
+      <p>这里洗的是看法的标签，算的是它和立场贴得有多紧。</p>
+      <div class="acts"><button type="button" data-shuffle="1">洗牌一次</button><button type="button" data-shuffle="1000">洗一千次</button></div>
+      <div class="fig" id="f-luck"></div>
+      <details class="note"><summary>注</summary><p>一次比好几样时，每洗一次牌，只取其中最高的一个来定线。</p></details></section>
+
+    <section class="u" id="p6"><h3><b>命题六</b>从看法，还推不出立场。</h3>
+      <p class="mark"><b class="firm">否</b>原来的猜想没有得到支持</p>
+      <p>横着是八种看法，竖着是八种立场。看法要是能定立场，每一列就该堆进一两格。甲确实成堆，可那是用学说说明学说。丙和洗过的牌，分不开。</p>
+      <div class="fig" id="f-bits"></div>
+      <p class="echo" data-echo="beauvoir">人不是生来就是女人，是后来变成的。</p>
+      <details class="note"><summary>注</summary><p>连帮手一起算，能看出一点，也只占全部差别的 4%。</p><p>这个检验不灵敏。就算命题七的线索是真的，一百次里也只有 6 次能过线，和碰巧的 5 次差不多。所以只能说还推不出，不能说没有关系。</p><p>丙的两位读者，只有 63% 判成同一种。</p></details></section>
+
+    <section class="u" id="p7"><h3><b>命题七</b>十二根线里，有一根值得再追。</h3>
+      <p class="mark"><b class="firm">疑</b>只是一条线索</p>
+      <p>把三次二分拆开，看法有四道分别，在下图的左边。根本问题有三个，在右边。配起来是十二根线。最值得追的一根，从思考和情感，连到第二问：凭什么知道。</p>
+      <p>最常用的看法或它的帮手里，是思考的有 120 家，54% 偏说理。是情感的有 36 家，只有 25%。</p>
+      <div class="fig" id="f-threads"></div>
+      <p>这和最初的直觉是同一个方向：有人跟着念头走，有人后撤一步，看着念头。</p>
+      <p class="echo" data-echo="hume">理性是情感的仆人，也只该是仆人。</p>
+      <details class="note"><summary>注</summary><p>过了运气线的有两根。把另外七个因素<dfn>固定</dfn>，也就是先扣掉它们能说明的部分，感觉和直觉那一根只剩一成粗，思考和情感那一根还剩四分之三。</p><p>可是只固定训练或转折，或者七个全固定，这一根也会退到运气线下面。去掉丙认出来的 29 家再算，它同样过不了线。所以它是线索，不是定论。</p><p>判型的说明里就写着「跟着念头走」和「后撤一步看」这个区别，这根线有一部分可能是说明带进来的。</p></details></section>
+
+    <section class="u" id="p8"><h3><b>命题八</b>说明得最多的是传统，也只占 8%。</h3>
+      <p class="mark"><b class="firm">据</b>这批数据支持</p>
+      <p>八个因素合起来，一百格亮了 22 格。传统 8 格。转折、身份、训练、时代各 3 格。苦难和看法各 1 格。处境不到半格。</p>
+      <div class="fig" id="f-share"></div>
+      <p>剩下的 78 格还是暗的。那里有查不到的原因，有打分的误差，也许还有人的自由。</p>
+      <p class="echo" data-echo="gadamer">理解，总带着前见。</p>
+      <details class="note"><summary>注</summary><p>去猜没见过的哲学：八个因素全用上，一格也亮不了，因为分得太细，家数不够。只用传统，能亮 10 格。</p><p>换一种算法，随机森林（random forest），也能亮 10 格左右。它把转折排第一，其次是身份，传统第三。</p><p>转折和传统都要打折扣。转折最高的一档，定义里就写着「学说来自这次经历」。传统看的是学说归在哪一支，本来就和学说分不开。</p><p>人有没有自由，本身就是十四场争论之一：67 家偏向人自由，40 家偏向一切必然。</p></details></section>
+
+    <section class="u" id="p9"><h3><b>命题九</b>八种看法，每一种都看见过真理的切片。</h3>
+      <p class="mark"><b class="firm">据</b>这批数据支持</p>
+      <p>按最公平的丙来判，八堆里都有留下的，从 17% 到 50% 不等，可是没有过运气线。看不出哪一种看法，离真理更近。</p>
+      <p class="echo" data-echo="socrates">我只管接生。真理，由各人自己生出来。</p>
+      <details class="note"><summary>注</summary><p>这也不等于没有差别。有的堆很小，外倾情感只有 6 家。就算有四种看法真的比另外四种多留一倍，这个检验也只有 44% 的机会看出来。</p><p>换成甲，内倾情感 21 家里一家也没有留下。甲是看着学说判的，学说讲不讲论证，会同时影响判型和打分，又是循环。</p></details></section>
+
+    <div class="part"><h2>四　合</h2></div>
+
+    <section class="u" id="d13"><h3><b>定义十三</b>查不到往来 <i>no known contact</i></h3>
+      <p>分在不同的大区，师承和论敌的名单都连不上，往上追也没有同一个源头，这样的两家叫<dfn>查不到往来</dfn>。查不到往来，十四场争论的答案又最接近的那一家，叫它的<dfn>孪生</dfn>。</p>
+      <details class="note"><summary>注</summary><p>大区有四个：中国，印度，希腊、伊斯兰和西方，其他地区。图上最下面两条，算同一个大区。中国、朝鲜和日本的佛教，和中国、印度都算有往来。</p><p>名单里查不到，不等于真的没有接触过。</p></details></section>
+
+    <section class="u" id="p10"><h3><b>命题十</b>查不到往来的两家，也会想到一处。</h3>
+      <p class="mark"><b class="firm">据</b>这批数据支持</p>
+      <p>下面 11 对，名单上查不到往来，十四场的答案却比一般有师承的两家还近。点一对看看。</p>
+      <div class="fig" id="f-twins"></div>
+      <p class="echo" data-echo="reid">有些道理，人人都不约而同地承认。</p>
+      <details class="note"><summary>注</summary><p>这并不神秘。167 家里查不到往来的一共 4120 对，在球面上量，其中 28% 比一般有师承的两家还近。把点随便撒在球面上，也会有 29%。只按三个问题来比，能站的地方就这么多。</p>
+      <p>两种量法有时对不上。儒家和玛阿特伦理，十四场的答案相近，在球面上却隔了 145 度。</p>
+      <p>还有四对也很近，名单上同样连不上，可是后一位接触过前一家，就手动去掉了：道家和甘地，道家和薇依，早期佛教和薇依，乌班图和甘地。</p><p>全部孪生里，丙判成同一种看法的有 17%，随便配也有 16%。</p></details></section>
+
+    <section class="u" id="p11"><h3><b>命题十一</b>每一片里，都有全部。</h3>
+      <p class="mark"><b class="firm">观</b>一种看图的办法</p>
+      <p>图里有四十九颗珠子。每一颗都是整张图，只是把自己转到了正前方，也只给自己上了颜色。变的只是谁在中间。点一颗，走进去看。</p>
+      <p class="echo" data-echo="quine">信念连成一张网。一处改了，别处也可能要跟着改。</p></section>
+
+    <section class="u" id="p12"><h3><b>命题十二</b>这张图也是从某处看见的，你也是。</h3>
+      <p class="mark"><b class="firm">证</b>由公设和定义推出</p>
+      <p>四关这把尺子，和用它的两位评分者，也有自己的立场。拿留下的和没留下的一比，就看得出：偏此处，也偏说理。离这个方向最近的是杜威，离得最远的是孟子。</p>
+      <p>轮到你了。从看法推不出立场，所以两半分开问。</p>
+      <form id="you" autocomplete="off">
+        <fieldset><legend>你怎么看</legend><div class="pick"><label><input type="radio" name="l0" value="0"><span>先观察</span></label><label><input type="radio" name="l0" value="1"><span>先判断</span></label></div>
+          <div class="pick"><label><input type="radio" name="l1" value="0"><span>靠感觉或情感</span></label><label><input type="radio" name="l1" value="1"><span>靠直觉或思考</span></label></div>
+          <div class="pick"><label><input type="radio" name="l2" value="0"><span>向内</span></label><label><input type="radio" name="l2" value="1"><span>向外</span></label></div></fieldset>
+        <fieldset><legend>你站在哪里</legend>
+          <label class="slide"><span>根在彼处</span><input type="range" min="-2" max="2" step="0.5" value="0" id="q0" aria-label="根在哪里，左边是彼处，右边是此处"><span>根在此处</span></label>
+          <label class="slide"><span>靠说理</span><input type="range" min="-2" max="2" step="0.5" value="0" id="q1" aria-label="凭什么知道，左边是说理，右边是亲证"><span>靠亲证</span></label>
+          <label class="slide"><span>我独立</span><input type="range" min="-2" max="2" step="0.5" value="0" id="q2" aria-label="我是什么，左边是独立，右边是一体"><span>我属一体</span></label></fieldset>
+        <div id="found"></div>
+      </form>
+      <p class="echo" data-echo="montaigne">我自己，就是这本书的材料。</p>
+      <details class="note"><summary>注</summary><p>随便抽 49 家，一万次里没有一次偏得这么远。换一批学说重算，方向多半只转十几度。最近的那一家会换，十次里有三次还是杜威。</p><p>你的回答只留在这台设备上，不会发到任何地方。</p></details></section>
+
+    <section class="u" id="end"><h3>空着的一格</h3>
+      <p class="echo">大衍之数五十，其用四十有九。<cite>《系辞上》</cite></p>
+      <p>四十九片归在一处，圆心始终空着。</p>
+      <p>照定义二，把这张图取作对象的，是你此刻的注意。空着的那一格，就是它。</p>
+      <p class="echo">不用而用以之通，非数而数以之成。<cite>韩康伯注引王弼</cite></p></section>
+  </article>
+</main>
+
+<section class="wide" id="proof"><h2>全页的论证</h2>
+  <p>除了公设和起头的几条定义，每一条都要用到前面的几条。标着据、疑、否的，还要靠数据。点一条，看它从哪里来，又通到哪里去。</p>
+  <div id="f-proof"></div></section>
+
+<section class="wide" id="after">
+  <details class="fold" id="before"><summary>前人走到了哪一步</summary>
+  <p>「哲学来自哲学家的性格」，两百多年来不断有人提。拿数据去验的人很少。跨文化的只查到一项，问的是普通人，也只问了自由这一题。实心的支持这个想法，空心的反对或修正它。</p>
+  <ol class="line">
+    <li><b>1797</b><span><a href="https://plato.stanford.edu/entries/johann-fichte/">费希特</a>：选哪种哲学，看他是哪种人。</span></li>
+    <li><b>1907</b><span><a href="https://www.gutenberg.org/ebooks/5116">詹姆斯</a>：哲学史多半是气质之间的冲突。</span></li>
+    <li><b>1911</b><span><a href="https://existenz.us/volumes/Vol.16-1Olay.html">狄尔泰</a>：世界观反复长成三种样子。</span></li>
+    <li><b>1921</b><span><a href="https://psychclassics.yorku.ca/Jung/types.htm">荣格</a>：达尔文外倾思考，康德内倾思考。</span></li>
+    <li class="no"><b>1998</b><span><a href="https://socresonline.org.uk/4/3/collins.html">柯林斯</a>：思想跟着师承和对手走。这是最强的另一种解释。</span></li>
+    <li><b>2019</b><span><a href="https://digitalcommons.mtu.edu/cls-fp/94">费尔茨和科克利</a>：25 项研究，2811 人。外向的人更容易觉得自由和决定论能并存，相关约 0.19。</span></li>
+    <li><b>2019</b><span><a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2019.02428/full">汉尼凯宁等</a>：20 个国家的普通人。外向的人更常说人是自由的，相关只有 0.09。</span></li>
+    <li class="no"><b>2021</b><span><a href="https://doi.org/10.1080/09515089.2021.1915972">亚登和安德森</a>：314 位哲学家，大五人格和多数立场没有关系。</span></li>
+    <li><b>2026</b><span><strong>本页的猜想</strong>：八种看法，是一套哲学最大的权重。</span></li>
+    <li class="no"><b>2026</b><span><strong>本页的结果</strong>：最公平的判法里，它排在最后三名。</span></li>
+  </ol></details>
+
+  <details class="fold" id="method"><summary>怎么做的，哪里不牢</summary>
+  <ol class="flow">
+    <li><h3>材料</h3><p>167 套哲学。八个传统，另有十家归在其他地区。每套记一句主张、提出者、年代、老师和论敌。师承 528 条，自己列了 323 条，维基数据有 337 条，合并去重。</p>
+      <ul><li>名单是谁列的，影响很大。自己列的师承单独能说明 19.5%，维基数据的只有 5.9%。</li><li>一套哲学常常不是一个人写成的。</li></ul></li>
+    <li><h3>打分</h3><p>十四场争论，两位评分者各打一遍。八个因素照固定的标准填。</p>
+      <ul><li>打分的都是模型，没有人工核对。</li><li>身份、训练、转折、苦难和处境只填过一遍，没有第二位评分者。查出填错的三处，改过来重算，各因素的格数都不变。</li><li>打分时知道是谁。转折那一项，还和学说有重叠。</li></ul></li>
+    <li><h3>判看法</h3><p>甲看着学说，乙和丙读匿名生平。每一批两位读者，判得不同时按把握合成。</p>
+      <ul><li>每段生平只有五十到一百二十字，写生平的模型又知道学说，可能漏进暗示。</li><li>有 34 个人打成平手。换着选，看法的名次在第六到第八之间。</li><li>把读者判不齐的损失补回来，看法单独能说明约 3.4%，还是排在五个因素后面。</li></ul></li>
+    <li><h3>挑切片</h3><p>两位评分者照四关各打一遍。要人盲从的、和事实不合的、别人没法查的，先请出去，一共 9 家。别家说得更全的再去掉 1 家。剩下的按把握从高到低，取满 49 家。</p>
+      <ul><li>两位的把握，相关是 0.93。各自单独挑，49 家里有 45 家一样。让分数在两人的分歧里晃一晃，平均还有 46 家不变。</li><li>留在线上的几家很悬：墨子、甘地、奥卡姆、哈贝马斯、庄子、薇依。研究者同意留下这六家。差一点留下的是伊壁鸠鲁和库恩。</li><li>一套学说常常捆着好几个主张，把握是合起来估的。</li><li>留下的 49 家，打完分以后又对着原著和百科查过一遍。主张改了 10 句，评语改写了 25 条，删去 2 条，改写过的都有标记。分数没有重打。没留下的那些家，还没有这样查过。</li></ul></li>
+  </ol>
+  <div class="two"><div><h3>看到结果以前，写下了四条预测</h3>
+  <p>时间是 2026 年 12 月 22 日 20:36。第二天发现读者认出了人，在分析之前补了丙。切片那一步，是 12 月 23 日看过全部结果以后加的。它的标准写在打分以前。</p>
+  <ul class="bets">
+    <li><b>中</b><span>公平地判，传统和时代排在看法前面，看法单独说明不到 10%。</span></li>
+    <li><b>中</b><span>看着学说判，看法升到第一附近，说明 20% 到 35%。实际是 22.6%。</span></li>
+    <li><b>没中</b><span>看法最能说明「论证与体证」和「理与情」。实际最突出的是「先天与经验」，8.6%。</span></li>
+    <li><b>分不出</b><span>孪生的看法相同，只比随便配略高。实际是 17% 对 16%。</span></li>
+  </ul></div>
+  <div><h3>下一步怎么验</h3>
+  <p>最干净的办法是找活人。先用问卷测思考和情感，隔一段时间再问哲学立场，两次互不提示。相关有 0.19 那么强，要两百人左右。弱到 0.15，要将近 350 人。</p></div></div></details>
+
+  <details class="fold" id="all"><summary>全部 167 家，和各自的把握</summary>
+  <p>四关各打 0 到 3 分，次序是事实、反驳、别处、查证。</p>
+  <div class="scroll"><table class="list"><thead><tr><th>哲学</th><th>把握</th><th>四关</th><th>提出者</th><th>出生</th><th>立场</th><th>甲</th><th>乙</th><th>丙</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+<footer><p>作者　<a href="https://zekunsong.com/">宋泽坤 Zekun Song</a></p>初稿，2026 年 12 月 24 日。全部打分、判型和挑选都是模型初评，还没有人逐项核对。标了书名的引语是原文或直译，其余都是主张的转述。</footer>
+<dialog id="more" aria-labelledby="who"></dialog>
+<div id="live" class="sr" aria-live="polite"></div>
+<script type="module" src="app.js?v=4a3b2813"></script>
+<script>
+// laid over the water by the page around it: go back through that page, and take its light or dark
+document.querySelector('#bar a').addEventListener('click', e => { if (parent !== self) { e.preventDefault(); parent.postMessage('back', '*'); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && parent !== self && !document.querySelector('dialog[open]')) parent.postMessage('back', '*'); });
+addEventListener('message', e => { if (e.source === parent && e.data && typeof e.data.theme === 'string') { if (/^(light|dark)$/.test(e.data.theme)) document.documentElement.dataset.theme = e.data.theme; else delete document.documentElement.dataset.theme; } });
+</script>
+</body>
+</html>

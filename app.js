@@ -1,155 +1,140 @@
-// The page is read like a proof. Each statement asks the same shards to take the arrangement that shows it.
-//   words.js    vocabulary and what rests on what
-//   stage.js    shards that fly between shapes
-//   scenes.js   one arrangement per statement
-//   figures.js  small figures in the text, and the drawer
-import {AKA, FN, LENS, PREMISE, RING, TRAD, UNIT} from './words.js';
-import {RI, RO, Stage, clamp, crackle, ease, facing, fine, unit} from './stage.js';
-import {SCENE, brief, esc, glyph, stance, stanceName} from './scenes.js';
-import {FIG, details, life, shared, sure} from './figures.js';
+// Three distances: the gate, the whole, one page. The camera moves between them over the same water; on the whole, the words gather in four ways.
+import {answer, facing, HEIRS, hubs, kin, landOf, LINKS, node, path, PATH, reading, S, wayOf} from './data.js?v=4a3b2813';
+import {gather, seat, typeOf} from './arrange.js?v=4a3b2813';
+import {CHOICE, LAND, MODE, PART, WAY} from './frame.js?v=4a3b2813';
+import {DAY, NIGHT, Water} from './water.js?v=4a3b2813';
+import {FIGURE, figure, STILL} from './figures.js?v=4a3b2813';
+import './gestures.js?v=4a3b2813';
+import './motions.js?v=4a3b2813';
+import './motions-west.js?v=4a3b2813';
+import './motions-modern.js?v=4a3b2813';
+import {STRINGS, Zither} from './zither.js?v=4a3b2813';
 
-const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
-const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.hidden, flat = () => matchMedia('(max-width:959px) and (min-height:521px),(max-width:639px)').matches; // flat: the stage lies above the text, as in style.css
-const fonts = $('#fonts'), dress = () => { fonts.media = 'all'; }; if (fonts.sheet) dress(); else fonts.addEventListener('load', dress); // it arrives as a sheet for print, so a slow font server cannot hold the page back
-const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); });
-const [S, O, R] = await Promise.all(['systems.json', 'rest.json', 'results.json'].map(get)).catch(e => { $('#wait').textContent = '数据没有载入。刷新一下再试。'; throw e; });
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], body = document.body, SVG = $('#map svg'), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;
+const still = matchMedia('(prefers-reduced-motion:reduce)'), narrow = matchMedia('(max-width:1000px)'), css = k => getComputedStyle(document.documentElement).getPropertyValue(k), hubOf = id => node[id].hub;
+const keep = (k, v, box = 'sessionStorage') => { try { window[box].setItem(k, v); } catch { /* a private window keeps nothing */ } }, kept = (k, box = 'sessionStorage') => { try { return window[box].getItem(k); } catch { return null; } }, told = k => { try { const v = JSON.parse(kept(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
 
-// ---- the doctrines, with the shapes they need ------------------------------------------------------------------------------
-const by = Object.fromEntries(S.map(s => [s.id, s])), net = {nodes: [], links: [], edges: []}, has = id => Object.hasOwn(by, id), seen = new Set();
-S.forEach((s, i) => { s.i = i; s.abs = crackle(s.poly); s.q = unit(s.F); s.fine = fine(s.tile); s.to = []; s.foes = new Set(s.against);
-  s.corner = s.poly.map(([x, y]) => { let n = net.nodes.findIndex(q => Math.hypot(q[0] - x, q[1] - y) < 1.2); if (n < 0) { n = net.nodes.push([x, y]) - 1; net.links.push(new Set()); } return n; });
-  s.corner.forEach((n, k) => { const m = s.corner[(k + 1) % s.corner.length], key = Math.min(n, m) + ',' + Math.max(n, m), rim = [n, m].map(v => Math.hypot(...net.nodes[v])); if (m === n) return; net.links[n].add(m); net.links[m].add(n);
-    if (!seen.has(key) && !rim.every(r => r > RO - 2) && !rim.every(r => r < RI + 2)) net.edges.push(crackle([net.nodes[n], net.nodes[m]], true)); seen.add(key); }); });
-S.forEach(s => { s.from.forEach(id => by[id].to.push(s.id)); s.against.forEach(id => by[id].foes.add(s.id)); });
+// ---- the camera, and the words on the water ------------------------------------------------------------------------
+const water = new Water($('#water')), threads = $('#threads').getContext('2d'), fig = $('#fig'), pen = fig.getContext('2d'), ALL = {cam: [0, 9, 0], pitch: -.48}, GATE = {cam: [0, 1.6, 0], pitch: .08};
+let W, H, ink, gold, dark, spot = {x: 0, y: 0, r: 100}, view = 'gate', mode = 'all', part = 13, now = null, lit = null, from = {...GATE}, to = {...GATE}, t0 = -1e9, long = 1, held = null, set0 = -1e9, setLong = 1;
+const type = () => typeOf(mode, W, H);
+function arrange(glide) { // every page gets its place on the water; the words go there, at once or in their own time
+  const f = {W, H, small: narrow.matches, type: type()}, g = gather(mode, f, part), down = (x, y) => water.ground(x, y, ALL.cam, ALL.pitch) || [0, -40], here = Object.fromEntries(g.pools.map(p => [p.id, p])); held = g;
+  for (const p of g.P) { const n = node[p.id], at = down(p.x, p.y), z = Math.hypot(at[0], 9, at[1]) / 9, K = kin(p.id).slice(1); n.b = at; K.forEach((k, i) => { const a = -Math.PI / 2 + (i + .5) / K.length * Math.PI * 2; node[k].b = [at[0] + Math.cos(a) * z * .82, at[1] + Math.sin(a) * z]; }); }
+  for (const n of Object.values(node)) if (n.of) { const p = here[n.id]; n.b = p ? down(p.x, p.y + 26) : n.of.length ? [0, 1].map(i => n.of.reduce((a, h) => a + node[h].b[i], 0) / n.of.length) : down(W / 2, H * .5); }
+  for (const n of Object.values(node)) n.a = glide && n.at ? [...n.at] : n.b; set0 = performance.now(); setLong = glide && !still.matches ? 2400 : 1; labels(); }
+function drift(ms) { const u = clamp((ms - set0) / setLong, 0, 1); if (u === 1 && drift.done === set0) return; drift.done = u === 1 ? set0 : 0; const k = ease(u); for (const n of Object.values(node)) n.at = [n.a[0] + (n.b[0] - n.a[0]) * k, n.a[1] + (n.b[1] - n.a[1]) * k]; const s = type(); size.type = (size.type || s) + (s - (size.type || s)) * (u === 1 ? 1 : .08); }
+function aim(v, id) { if (v !== 'idea') return v === 'gate' ? GATE : ALL; const pitch = -1.22, cam = [0, 4.6, 0], g = water.ground(spot.x, spot.y, cam, pitch), n = node[id].b; return {cam: [n[0] - g[0], 4.6, n[1] - g[1]], pitch}; }
+function fly(ms) { from = water.cam.every(Number.isFinite) ? {cam: [...water.cam], pitch: water.pitch} : {...GATE}; to = aim(view, now); t0 = performance.now(); long = still.matches ? 1 : ms; }
 
-// ---- state ------------------------------------------------------------------------------------------------------------------
-const SHOW = {open: 'whole', a1: 'cracks', a2: 'moons', d1: 'sift', d2: 'theatre', d3: 'cuts', p1: 'tree', d4: 'ways', d5: 'three', p2: 'disc', d6: 'dispute', d7: 'needles', p3: 'needles', d8: 'globe', p4: 'stances', p5: 'rivers',
-  d9: 'six', d10: 'groups', d11: 'hundred', d12: 'board', p6: 'board', p7: 'strands', p8: 'hundred', p9: 'odds', d13: 'lanes', p10: 'lanes', p11: 'net', p12: 'you', end: 'end'};
-const SET = {d7: {bundle: false}, p3: {bundle: true}, p6: {mix: null}, d11: {lit: false}, p8: {lit: true}, d13: {twins: false}, p10: {twins: true}}; // what a statement fixes about its scene
-const FAIR = new Set(['d10', 'd11', 'd12', 'p6', 'p7', 'p8', 'p9']); // here the fairest way of typing comes first
-const none = {L: [null, null, null], F: [0, 0, 0]}, store = {set: v => { try { localStorage.setItem('slices-you', JSON.stringify(v)); } catch { /* private window: nothing is kept */ } },
-  get: () => { try { const v = JSON.parse(localStorage.getItem('slices-you')), ok = (a, f) => Array.isArray(a) && a.length === 3 && a.every(f); return v && ok(v.L, x => x === null || typeof x === 'boolean') && ok(v.F, x => typeof x === 'number' && Math.abs(x) <= 2) ? {L: v.L, F: v.F} : none; } catch { return none; } }};
-const st = {sel: 'buddha', unit: 'open', lens: 'type', own: 'type', test: 0, layer: 0, cut: 1, f: 'Se', view: 0, j: 0, bundle: false, yaw: 0, pitch: 0, mix: null, strand: [2, 1], hold: 'nothing', lit: false, factor: 'tradition', twins: false, pair: Math.max(0, R.pairs.findIndex(p => p.a === 'heraclitus' || p.b === 'heraclitus')), zoom: null, enter: false, look: null, you: store.get()};
-const probe = document.body.appendChild(Object.assign(document.createElement('i'), {hidden: true})), ink = {};
-const tone = n => ink[n] ||= (probe.style.color = `var(--${n})`, getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number));
-const X = {S, O, R, by, net, st, tone, spin: false, draws: [], reach: Math.max(...S.map(s => Math.hypot(...s.F))), get s() { return by[st.sel]; }, get i() { return by[st.sel].i; },
-  fnBy: (s, k) => s[k] ? s[k].slice(0, 2) : null, fn: s => X.fnBy(s, st.lens), hue: s => tone(X.fn(s) || 'none'), deep: s => tone('t' + (X.fn(s) || 'none')), home: s => s.type.slice(0, 2), trad: s => TRAD[s.trad]};
+// ---- sound ------------------------------------------------------------------------------------------------------------
+let zither = null; const note = id => { const s = seat[hubOf(id)], k = Math.max(0, kin(hubOf(id)).indexOf(id)); return clamp(Math.round(17 - s[1] * 12 + (s[0] - .5) * 4 + (k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) : 0)), 2, STRINGS - 2); };
+function sound(on) { if (on && !zither) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; zither = new Zither(new C()); } on ? zither.start() : zither?.stop(); $('#sound').setAttribute('aria-pressed', on); }
+const heard = () => zither?.playing;
+let last = 0; function touch(id, loud = 1) { // one string is touched, and those it is tied to answer as the ripple reaches them
+  const t = performance.now() / 1000, n = node[id]; if (t - last < .09) return; last = t; zither?.hush(); if (heard()) zither.pluck(note(id), 0, .5 * loud, 'v'); if (still.matches) return; water.drop(n.at, 1.1 * loud, t);
+  const a = water.project(n.at); if (!a) return; answer(id).map(k => { const b = water.project(node[k].at); return b && [k, Math.hypot(b[0] - a[0], b[1] - a[1]) / H]; }).filter(Boolean).sort((p, q) => p[1] - q[1]).slice(0, 7).forEach(([k, d], i) => { const wait = .35 + d * 2.2 + i * .06; if (view === 'all') water.drop(node[k].at, .42 * loud, t, wait); if (heard()) zither.pluck(note(k), wait, .2 * loud); }); }
 
-// ---- the stage ----------------------------------------------------------------------------------------------------------------
-const plot = $('#plot'), over = $('#over'), lay = $('#lay'), stage = new Stage($('#cv')); let scene = null, air = 0;
-const name = () => st.unit === 'p11' && st.enter ? 'globe' : st.unit === 'p4' && st.view ? 'glass' : SHOW[st.unit], ball = () => !!scene?.spin;
-function fitStage() { X.W = plot.clientWidth; X.H = plot.clientHeight; X.slim = X.W < 520 || X.H < 440; stage.resize(X.W, X.H); return X.W && X.H; }
-function put(n) { over.setAttribute('viewBox', `0 0 ${X.W} ${X.H}`); over.innerHTML = n.over || ''; lay.innerHTML = n.html || ''; }
-function draw(ms = 1300) {
-  if (!fitStage()) return; const n = SCENE[name()](X), old = stage.rest, mid = P => [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length];
-  const far = !old || old.tiles.some((t, i) => { const m = n.tiles[i]; if (t.hide !== m.hide || (t.a ?? 1) !== (m.a ?? 1) || t.c.some((v, k) => v !== m.c[k])) return true; const a = mid(t.P), b = mid(m.P); return Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.5; });
-  const time = still() || !far && !stage.fly ? 0 : ms && (n.ms || ms), no = ++air; scene = n; plot.setAttribute('aria-label', n.say || ''); $('#wait').hidden = true; hint(-1);
-  plot.classList.toggle('ball', !!n.spin); $('#stage').classList.toggle('quiet', !!n.dead); back(); if (time) plot.classList.add('air'); else put(n);
-  stage.to(n, time, () => { if (no !== air) return; if (time) put(n); plot.classList.remove('air'); }); }
-function spin() { const n = SCENE[name()](X); scene = n; stage.to(n, 0); put(n); } // one frame of a turning ball
-let turning = 0;
-function turnTo([yaw, pitch], ms = 1100) { // roll the ball until a direction faces the reader
-  const a = st.yaw, b = st.pitch, d = Math.atan2(Math.sin(yaw - a), Math.cos(yaw - a)), no = ++turning, t0 = performance.now(), land = () => { X.spin = false; st.yaw = yaw; st.pitch = pitch; draw(0); }; if (still()) return land(); X.spin = true; air++; plot.classList.remove('air');
-  const step = now => { if (no !== turning) return; const t = Math.min(1, (now - t0) / ms), e = ease(t); st.yaw = a + d * e; st.pitch = b + (pitch - b) * e; if (t < 1) { spin(); requestAnimationFrame(step); } else land(); }; requestAnimationFrame(step); setTimeout(() => { if (no === turning && X.spin && !held?.moved) { turning++; land(); } }, ms + 700); }
-const stop = () => { turning++; X.spin = false; };
-function aim() { // where the ball should look for the statement being read
-  if (st.unit === 'd7' || st.unit === 'p3') return [.62, .34]; if (st.unit === 'p4') { const [y, p] = facing(X.s.q); return [y + 1.02, p * .7]; }
-  if (st.unit === 'p12') return facing(Math.hypot(...st.you.F) ? unit(st.you.F) : R.page.direction); return facing(X.s.q); }
-function back() { const b = $('#back'), t = st.unit === 'p2' && st.zoom ? '回到整块璧' : st.unit === 'p11' && st.enter ? '回到一整张网' : ''; b.hidden = !t; b.textContent = t; }
+// ---- the whole -----------------------------------------------------------------------------------------------------------
+$('#words').innerHTML = hubs.map(h => `<button type="button" data-id="${h}">${node[h].word}</button>`).join(''); const word = Object.fromEntries($$('#words button').map(b => [b.dataset.id, b]));
+$('#modes').innerHTML = Object.entries(MODE).map(([k, [w, say]]) => `<a href="#${k}" data-mode="${k}" aria-label="${say}">${w}</a>`).join('') + `<i></i><a href="#cause" aria-label="因：看法从哪里来">因</a><a href="#mirror" aria-label="照：选六次，看见自己站在哪里">照</a><a href="#kao" aria-label="考：方法与依据">考</a>`;
+$('#parts').innerHTML = PART.map(([w], k) => `<a href="#part-${k}">${w}</a>`).join('');
+const shore = (at, id, w) => `<button type="button" class="shore ${at}" data-go="${id}">${w}</button>`;
+function labels() { const f = held; $('#shores').innerHTML = mode === 'all' ? shore('n', 'ask.root', '彼岸') + shore('s', 'ask.root', '此岸') + shore('w', 'ask.know', '理') + shore('e', 'ask.know', '证') : mode === 'land' ? narrow.matches ? '<i class="shore s">今</i>' : '<i class="shore e">今</i>' : '';
+  $('#pools').innerHTML = f.pools.map(p => { const n = node[p.id]; return `<button type="button" data-go="${p.id}" style="left:${p.x}px;top:${p.y}px" class="${n.kind}"><b>${n.word}</b>${n.kind === 'way' ? `<small>${WAY[p.id.slice(4)].zh}</small>` : ''}</button>`; }).join('');
+  body.dataset.mode = mode; $$('#modes [data-mode]').forEach(a => { if (a.dataset.mode === mode) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  const P = PART[part]; $('#poles').innerHTML = mode === 'part' ? `<p><b>${P[1]}</b><span>${P[2]}</span></p><p><b>${P[3]}</b><span>${P[4]}</span></p>` : ''; $$('#parts a').forEach((a, k) => { const on = mode === 'part' && k === part; if (on) { a.setAttribute('aria-current', 'true'); const box = $('#parts'); box.scrollTo({left: a.offsetLeft - box.clientWidth / 2 + a.offsetWidth / 2, behavior: still.matches ? 'auto' : 'smooth'}); } else a.removeAttribute('aria-current'); });
+  for (const h of hubs) word[h].classList.toggle('mute', mode === 'part' && node[h].s.ax[part] == null); }
+function light(id) { if (lit === id) return; lit = id; const near = id ? new Set(answer(id)) : null; $('#all').classList.toggle('lit', !!id); for (const k in word) { word[k].classList.toggle('on', k === id); word[k].classList.toggle('near', !!near?.has(k)); } $('#says').classList.toggle('on', !!id); if (id) { $('#says').textContent = node[id].line; touch(id, .8); } }
+const shine = (b, id) => { b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') light(id); }); b.addEventListener('pointerleave', () => light(null)); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) light(id); }); b.addEventListener('blur', () => light(null)); };
+for (const k in word) { shine(word[k], k); word[k].addEventListener('click', () => { location.hash = path(k); }); }
+$('#pools').addEventListener('pointerover', e => { const b = e.target.closest('[data-go]'); if (b && e.pointerType === 'mouse') light(b.dataset.go); }); $('#pools').addEventListener('pointerleave', () => light(null)); $('#pools').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) light(e.target.dataset.go); }); $('#pools').addEventListener('focusout', () => light(null));
 
-// ---- colours follow the theme ---------------------------------------------------------------------------------------------------
-function theme() { for (const k in ink) delete ink[k]; stage.ground = `rgb(${tone('bg')})`; stage.gold = `rgb(${tone('gold')})`; stage.dark = tone('bg')[0] < 90; if (stage.rest) draw(0); }
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); new MutationObserver(theme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'data-skin', 'class', 'style']});
+// ---- one page --------------------------------------------------------------------------------------------------------------
+const trail = told('trail').filter(i => node[i]?.s), been = new Set(trail), me = told('me').slice(0, 6), year = y => y < 0 ? `前 ${-y}` : y, life = s => `${s.about ? '约 ' : ''}${year(s.born)} 至 ${s.died ? year(s.died) : '今'}`;
+const place = s => [['ask.root', s.F[0] < -.3 ? '近彼岸' : s.F[0] > .8 ? '近此岸' : '两岸之间'], ['ask.know', s.F[1] < -.4 ? '以理入' : s.F[1] > .4 ? '以证入' : '理证相参'], ['ask.self', s.F[2] < -.5 ? '各自独立' : s.F[2] > .4 ? '同归一体' : '群己之间']];
+const go = (id, w = node[id].word) => `<button type="button" class="to" data-go="${id}">${w}</button>`, row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '', full = t => t && !/[。！]$/.test(t) ? t + '。' : t, TEN = '〇一二三四五六七八九'.split('');
+const phase = v => { const r = 9, x = r * (1 - 2 * v); return `<svg class="phase" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="${r}" fill="none" stroke="var(--hair)"/><path d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(x)} ${r} 0 0 ${x > 0 ? 0 : 1} 0 ${-r}" fill="var(--gold)"/></svg>`; }; // no moon here is full
+const both = t => { const [a, b] = t.split('-'); return [go('way.' + a), go('way.' + b)]; }, para = L => L.map(p => `<p>${p}</p>`).join('');
+const LEAF = {yi: n => para(n.leaves.yi), wen: n => n.leaves.wen.map(([t, w, say]) => `<blockquote>${t && `<p class="old">${t}</p>`}<cite>${w}</cite><p>${say}</p></blockquote>`).join(''), xing: n => para(n.leaves.xing),
+  yuan: ({s, hub}) => { const [a, b] = both(s.type), blind = s.typeBlind && s.typeBlind.slice(0, 2) !== s.type.slice(0, 2) ? both(s.typeBlind) : null; return `<dl>${row('地', `${go('land.' + landOf(hub))}　${LAND[landOf(hub)].line}`)}${row('观', `${a}为主，${b}为辅。${full(s.why)}`)}${row('隐', blind && `遮去姓名，只看生平，读到的是${blind[0]}与${blind[1]}。`)}${row('生', full(s.bio))}${row('难', full(s.hz))}${row('转', full(s.tz))}</dl>`; },
+  jie: n => { if (!n.s) return para([n.leaves.jie]); const s = n.s, o = facing(n.hub), tenth = Math.round(s.sure * 100); return `<dl>${row('见', full(s.sees[0]))}${row('不及', full(s.misses[0]))}${row('对岸', o && `${go(o[0])}　${o[1]}`)}${row('把握', `${phase(s.sure)}　${TEN[Math.floor(tenth / 10)]}成${tenth % 10 ? TEN[tenth % 10] : ''}`)}</dl>`; }};
+const NAME = {yi: '义', wen: '文', xing: '行', yuan: '源', jie: '界'}, tabs = n => Object.keys(NAME).filter(k => n.leaves[k] || n.kind === 'hub' && (k === 'yuan' || k === 'jie'));
+let leaf = 'yi';
+function open(k) { leaf = k; $('#leaf').innerHTML = LEAF[k](node[now]); $$('#tabs button').forEach(b => { b.setAttribute('aria-selected', b.dataset.leaf === k); b.tabIndex = b.dataset.leaf === k ? 0 : -1; }); }
+const list = L => `<ul id="ties" aria-label="相通之处">${L.map(([id, say]) => `<li><button type="button" data-go="${id}"><b>${node[id].word}</b><span>${say}</span></button></li>`).join('')}</ul>`;
+const tail = n => n.kind === 'ask' ? `<p class="parts">${n.parts.map(k => `<a href="#part-${k}">${PART[k][0]}</a>`).join('')}</p>` : n.kind === 'cause' ? `<p class="parts"><a href="#land">脉</a><a href="#gaze">观</a><a href="#kao-d4">考</a></p>` : '';
+function write(id) { const n = node[id], T = tabs(n), under = {hub: () => `${n.s.by}　${life(n.s)}`, idea: () => `${n.s.by}　${node[n.hub].word}`}[n.kind]?.() ?? n.by; if (!T.includes(leaf) || !write.same || write.same !== n.kind) leaf = T[0]; write.same = n.kind;
+  $('#page').innerHTML = `<h2>${n.word}</h2><div class="col">${under ? `<p class="by">${under}</p>` : ''}<p class="line">${n.line}</p>${n.kind === 'mirror' ? '<div id="self"></div>' : `${T.length > 1 ? `<div id="tabs" role="tablist">${T.map(k => `<button type="button" role="tab" data-leaf="${k}" aria-controls="leaf">${NAME[k]}</button>`).join('')}</div>` : ''}<div id="leaf"${T.length > 1 ? ' role="tabpanel"' : ''}></div>${tail(n)}${n.ties.length ? list(n.ties.map(t => [t.id, t.say])) : ''}`}</div>`;
+  if (n.kind === 'mirror') self(); else open(leaf); $('#page').scrollTop = 0; $('#idea').scrollTop = 0; body.classList.remove('deep');
+  const K = n.of || kin(n.hub); $('#kin').innerHTML = K.length > 1 ? K.map(k => `<button type="button" data-go="${k}"${k === id ? ' aria-current="true"' : ''}>${node[k].word}</button>`).join('') : ''; ring(); $('#place').innerHTML = n.s ? place(n.s).map(([k, w]) => go(k, w)).join('') : ''; chart(); document.title = `${n.word}　真理的切片`; }
+function self() { // six choices, no answer is wrong
+  const at = me.length, pair = i => CHOICE[i][i === 1 && !me[0] ? 1 : 0], done = at === 6 && reading(me); keep('me', JSON.stringify(me));
+  $('#self').innerHTML = `${at ? `<p class="chosen">${me.map((v, i) => `<button type="button" data-undo="${i}" aria-label="重选：${pair(i)[v ? 0 : 1]}">${pair(i)[v ? 0 : 1]}</button>`).join('')}</p>` : ''}${done ? `<p>注意落下的方式，近于${go(done.way)}。</p>${list([...done.near.map((h, i) => [h, i ? node[h].line : `最近。${node[h].line}`]), [done.far, `最远。${node[done.far].line}`]])}<p class="parts"><a href="#all">位</a></p>` : `<div class="choice">${pair(at).map((w, i) => `<button type="button" data-pick="${i ? '' : 1}">${w}</button>`).join('')}</div>`}`; }
+const RING = {'ask.root': [-120, -90, -60, 120, 90, 60], 'ask.know': [205, 180, 155, -25, 0, 25], 'ask.self': [205, 180, 155, -25, 0, 25]};
+function ring() { const B = $$('#kin button'), small = narrow.matches; let x = 0; const w = B.map(b => b.offsetWidth); if (small) { const rows = [[]]; B.forEach((b, i) => { if (x + w[i] > W - 32) { rows.push([]); x = 0; } rows.at(-1).push(i); x += w[i]; }); $('#scene').style.height = B.length ? `${Math.max(H * .47, spot.y + spot.r + 14 + rows.length * 38 + 22)}px` : ''; rows.forEach((r, k) => { let at = (W - r.reduce((a, i) => a + w[i], 0)) / 2; r.forEach(i => { B[i].style.transform = `translate(${at}px,${spot.y + spot.r + 14 + k * 38}px)`; at += w[i]; }); }); return; }
+  $('#scene').style.height = ''; B.forEach((b, i) => { const a = RING[now] ? RING[now][i] * Math.PI / 180 : -Math.PI / 2 + i / B.length * Math.PI * 2, R = spot.r * 1.27; b.style.transform = `translate(${spot.x + Math.cos(a) * R * 1.06 - w[i] / 2}px,${spot.y + Math.sin(a) * R - 21}px)`; }); }
+function chart() { const n = node[now], at = id => { const s = seat[hubOf(id)]; return [(s[0] - .5) * 88, (s[1] - .5) * 58]; }, own = new Set(n.of || [n.hub]), me = at(now), far = n.of ? [] : [...new Set(n.ties.map(t => hubOf(t.id)))].filter(h => h !== n.hub), way = trail.map(hubOf).filter((h, i, a) => h !== a[i - 1]).slice(-11).map(at);
+  SVG.innerHTML = `<text x="0" y="-36">彼岸</text><text x="0" y="44">此岸</text><text x="-56" y="4">理</text><text x="56" y="4">证</text>${far.map(h => `<path d="M${me}L${at(h)}" stroke="var(--hair)" stroke-width=".7"/>`).join('')}${way.length > 1 && !n.of ? `<path d="M${way.join('L')}" fill="none" stroke="var(--gold)" stroke-width=".9" opacity=".7"/>` : ''}${hubs.map(h => { const [x, y] = at(h), on = own.has(h); return `<circle cx="${x}" cy="${y}" r="${on ? n.of ? 2 : 3 : 1.3}" fill="var(--${on ? 'gold' : 'mut'})" opacity="${on ? 1 : .6}"/>`; }).join('')}`; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-leaf],[data-pick],[data-undo]'); if (!b) return; const d = b.dataset; if (d.leaf) open(d.leaf); else if ('pick' in d || 'undo' in d) { if ('undo' in d) me.length = +d.undo; else me.push(!!d.pick); if (heard()) zither.pluck(6 + me.length * 2, 0, .4, 'v'); self(); ($('#self .choice button') || $('#self .to'))?.focus({preventScroll: true}); } else location.hash = path(d.go); });
+document.addEventListener('keydown', e => { const tab = e.target.closest?.('[data-leaf]'); if (tab && /^Arrow(Left|Right)$/.test(e.key)) { const K = tabs(node[now]), k = K[(K.indexOf(leaf) + (e.key === 'ArrowRight' ? 1 : K.length - 1)) % K.length]; open(k); $(`[data-leaf=${k}]`).focus(); } if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) { if (e.target.id === 'find') { e.target.value = ''; e.target.blur(); } else if (view === 'idea' || view === 'kao') location.hash = home(); else if (view === 'all') location.hash = ''; } });
 
-// ---- figures in the text -----------------------------------------------------------------------------------------------------------
-const FIGS = ['disputes', 'sides', 'loads', 'six', 'luck', 'bits', 'threads', 'factors', 'share', 'twins'];
-function refill(el, html) { const mark = b => JSON.stringify(b.dataset) + b.getAttribute('href'), on = el.contains(document.activeElement) ? mark(document.activeElement) : null; el.innerHTML = html; if (on) ($$('button,a,[tabindex]', el).find(b => mark(b) === on) || $('[data-more]', el))?.focus({preventScroll: true}); } // whoever held the keyboard focus gets it back
-function figure(...names) { for (const k of names) { const el = $('#f-' + k); refill(el, FIG[k](X, el.clientWidth)); } }
-function proof() { const el = $('#f-proof'); refill(el, FIG.proof(X, el.clientWidth)); }
-function rail() { const el = $('#rail'); refill(el, FIG.rail(X, el.clientHeight, flat())); if (flat()) { const i = st.unit === 'end' ? 99 : Object.keys(UNIT).indexOf(st.unit); el.scrollTo({left: 20 + i * 33 - el.clientWidth / 2, behavior: still() ? 'auto' : 'smooth'}); } }
-function card() {
-  const s = X.s, f = X.fn(s); refill($('#card'), `${glyph(f, s.F, {w: 40, h: 5, g: 5})}<h4>${esc(s.zh)}<small>${esc(s.by)}，${life(s)}</small></h4><p>${esc(s.says)}</p><p class="not">看不见　${esc(s.misses[0])}</p><div class="to"><button type="button" data-more>详情</button><button type="button" data-go="${s.opp}">正对面 <b>${esc(brief(by[s.opp]))}</b></button>${s.twin ? `<button type="button" data-go="${s.twin}">孪生 <b>${esc(brief(by[s.twin]))}</b></button>` : ''}</div>`); }
-const tick = k => $$('#lens input').forEach(i => { i.checked = i.value === k; });
+// ---- going from one to another ---------------------------------------------------------------------------------------------
+const address = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }, home = () => mode === 'part' ? `part-${part}` : mode, OWN = {way: 'gaze', land: 'land', ask: 'all'};
+let turn = 0, keys = false; addEventListener('keydown', () => { keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true);
+const rest = (el, no, left = 30) => setTimeout(() => { if (no !== turn) return; const e = el(); if (e && getComputedStyle(e).visibility === 'visible') e.focus({preventScroll: true}); else if (left) rest(el, no, left - 1); }, 60); // a hidden part takes no focus: wait until it shows
+function route(first) {
+  const no = ++turn, h = address(), id = Object.hasOwn(PATH, h) ? PATH[h] : null, m = /^(all|gaze|land|part)(?:-(\d+))?$/.exec(h), far = /^kao(?:-(\w+))?$/.exec(h), was = view, old = now; view = id ? 'idea' : m ? 'all' : far ? 'kao' : 'gate'; now = id; light(null);
+  const want = m ? m[1] : id && OWN[node[id].kind] || mode, k = m?.[2] != null && PART[+m[2]] ? +m[2] : part, moved = want !== mode || k !== part && want === 'part'; mode = want; part = k; if (moved) { arrange(!first); if (!first && view === 'all' && heard()) [0, 1, 2, 3, 4].forEach(i => zither.pluck(7 + i * 2, i * .09, .16)); }
+  if (id) { if (node[id].s && trail.at(-1) !== id) { trail.push(id); been.add(id); if (trail.length > 240) trail.shift(); keep('trail', JSON.stringify(trail)); } const show = () => { if (no !== turn) return; write(id); $('#page').classList.remove('out'); if (!first) rest(() => narrow.matches ? $('#idea') : $('#page'), no); }; if (was === 'idea' && old && !still.matches) { $('#page').classList.add('out'); setTimeout(show, 520); } else show(); } else document.title = far ? '考　真理的切片' : '真理的切片'; if (far) notes(far[1]);
+  if (view === 'all' && was === 'idea' && keys) rest(() => $(`#shores [data-go="${old}"],#pools [data-go="${old}"]`) || word[hubOf(old)], no);
+  body.dataset.view = view; if (view !== 'all' || was !== 'all' || first) fly(first ? 1 : was === 'gate' ? 4200 : was === 'idea' && view === 'idea' ? hubOf(old) === hubOf(id) ? 1500 : 2800 : 2600); if (id && !first) { last = 0; touch(id); } }
+// the notes are a page of their own, laid over the water
+const sheet = $('#kao'); function notes(at) { const to = `kao/index.html?v=4a3b2813${at ? '#' + at : ''}`; if (!sheet.src) sheet.src = to; else if (at) sheet.contentWindow.location.replace(new URL(to, document.baseURI)); shade(); setTimeout(() => sheet.focus({preventScroll: true}), 60); }
+const shade = () => sheet.contentWindow?.postMessage({theme: document.documentElement.dataset.theme || ''}, '*'); sheet.addEventListener('load', shade); addEventListener('message', e => { if (e.source === sheet.contentWindow && e.data === 'back') location.hash = home(); });
+addEventListener('hashchange', () => route());
+$('#idea').addEventListener('scroll', () => body.classList.toggle('deep', $('#idea').scrollTop > 24), {passive: true}); // on a phone the tools step aside while one reads
+$('#enter').addEventListener('click', () => { if (kept('sound', 'localStorage') !== 'off') sound(true); location.hash = 'all'; });
+$('#sound').addEventListener('click', () => { const on = !heard(); sound(on); keep('sound', on ? 'on' : 'off', 'localStorage'); });
+document.addEventListener('visibilitychange', () => { if (heard()) document.hidden ? zither.ctx.suspend() : zither.ctx.resume(); });
+$('#map').addEventListener('click', () => { location.hash = home(); });
+const every = Object.keys(node), also = n => n.kind === 'hub' ? [n.s.by, n.s.zh] : n.kind === 'way' ? n.by.split('　') : [];
+$('#names').innerHTML = every.flatMap(i => [node[i].word, ...also(node[i]).slice(0, 1)]).map(v => `<option value="${v}">`).join('');
+const names = i => [node[i].word, ...also(node[i])], seek = (e, sure) => { const v = e.target.value.trim(), picked = sure || e.type === 'input' && (!e.inputType || e.inputType === 'insertReplacementText'), more = !picked && every.some(i => names(i).some(w => w !== v && w.startsWith(v))), hit = v && !more && (every.find(i => node[i].word === v) || every.find(i => also(node[i]).includes(v)) || sure && every.find(i => [...names(i), node[i].line].some(w => w.includes(v)))); if (hit) { e.target.value = ''; e.target.blur(); location.hash = path(hit); } };
+$('#find').addEventListener('input', e => { if (!e.isComposing) seek(e); }); $('#find').addEventListener('compositionend', e => seek(e)); $('#find').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) seek(e, true); });
 
-// ---- changes ------------------------------------------------------------------------------------------------------------------------
-function select(id, jump) {
-  if (!has(id)) return; const was = st.sel; st.sel = id; if (st.zoom && X.home(X.s) !== st.zoom) st.zoom = null; card(); figure('six'); $('#live').textContent = `${X.s.zh}，${X.s.by}。${X.s.says}`; if (jump) { $('#find').value = ''; miss(''); }
-  if (was !== id && ball() && !['p12', 'd7', 'p3'].includes(st.unit)) turnTo(aim()); else { stop(); draw(800); } if ($('#more').open) more(); }
-function wear(k) { st.lens = k; card(); figure('six', 'bits', 'threads', 'share'); tick(k); } // colour everything by one way of typing
-function lens(k, own = true) { if (own) st.own = k; if (st.lens !== k) { wear(k); stop(); draw(800); } if (st.unit === 'd5') $$('#d5 [data-step]').forEach(s => s.classList.toggle('on', s.dataset.step === 'lens:' + k)); }
-const away = () => { const r = plot.getBoundingClientRect(); return scene?.dead || r.bottom < 60 || r.top > innerHeight - 60; }; // the picture cannot show who was chosen
-function more() { const d = $('#more'), was = d.open; if (!was) d.showModal(); d.innerHTML = details(X, Math.min(500, d.clientWidth - 2 * clamp(innerWidth * .04, 20, 40))); d.scrollTop = 0; $('#who').focus({preventScroll: true}); }
-function shuffle(n) { // deal the labels again, over all that were used; the stage shows the last deal
-  const used = [...S, ...O].filter(s => s.used), a = used.map(s => RING.indexOf(X.fnBy(s, 'typeBlind'))), b = used.map(s => stance(s.F)); for (let k = 0; k < n; k++) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } X.draws.push(shared(a, b)); }
-  st.mix = {}; used.forEach((s, i) => { st.mix[s.id] = a[i]; }); figure('luck'); draw(); }
-let told = 0; function reader() { // the reader's answers, kept in this browser only
-  const L = [0, 1, 2].map(i => { const e = $(`#you [name=l${i}]:checked`); return e ? e.value === '1' : null; }), F = [0, 1, 2].map(i => +$('#q' + i).value); st.you = {L, F}; store.set(st.you); $('#found').innerHTML = FIG.you(X); clearTimeout(told); told = setTimeout(() => { $('#live').textContent = $$('#found p').map(p => { const b = $$('button', p); return b.length ? p.firstChild.textContent + b.map(q => q.textContent).join('、') + '。' : p.textContent; }).join(''); }, 700); if (st.unit === 'p12') { stop(); [st.yaw, st.pitch] = aim(); draw(500); } }
-
-// ---- reading position ------------------------------------------------------------------------------------------------------------------
-const units = $$('.u'), light = (box, on) => $$('[data-step]', box).forEach(s => s.classList.toggle('on', s === on)); let goal = 'open', wait = 0;
-function set(step) { const i = step.dataset.step.indexOf(':'), k = step.dataset.step.slice(0, i), v = step.dataset.step.slice(i + 1); if (k === 'lens') { if (v !== st.lens) wear(v); } else st[k] = k === 'f' ? v : +v; }
-function enter(id, step) { // a new statement is being read
-  st.unit = id; stop(); st.zoom = null; st.enter = false; if (id !== 'd12') st.mix = null; Object.assign(st, SET[id]); const box = $('#' + id); step ||= $('[data-step]', box); if (step) { light(box, step); set(step); }
-  const k = FAIR.has(id) ? 'typeBlind' : st.own; if (!step?.dataset.step.startsWith('lens') && k !== st.lens) wear(k);
-  if (['needles', 'globe', 'glass', 'you'].includes(name())) [st.yaw, st.pitch] = aim(); draw(); rail(); }
-function follow(id, step) { if (id !== st.unit) return enter(id, step); if (!step || step.classList.contains('on')) return; light($('#' + id), step); set(step); stop(); if (name() === 'glass') [st.yaw, st.pitch] = aim(); draw(900); }
-function visit(el) { const id = el.closest('.u')?.id; if (id && id !== st.unit) { clearTimeout(wait); enter(id); } } // something in another statement was pressed: show that one until another comes to reading height
-function read() { // which statement, and which step of it, is at reading height?
-  const top = flat() ? $('#rail').getBoundingClientRect().bottom : 0, line = flat() ? top + (innerHeight - top) * .4 : innerHeight * .46; let now = units[0]; for (const u of units) if (u.getBoundingClientRect().top + (u.id === 'open' ? 0 : innerHeight * .1) <= line) now = u;
-  const steps = $$('[data-step]', now); let step = steps[0]; for (const s of steps) if (s.getBoundingClientRect().top <= line) step = s; const key = now.id + (step ? ' ' + step.dataset.step : ''); if (key === goal) return; goal = key; clearTimeout(wait); wait = setTimeout(() => follow(now.id, step), 110); }
-let due = 0; addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; read(); }); }, {passive: true});
-const go = id => document.getElementById(id)?.scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'});
-function route(first) { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch { return; } if (has(h)) { select(h); if (first) go('p2'); } else if (first && h && document.getElementById(h)) requestAnimationFrame(() => document.getElementById(h).scrollIntoView()); }
-addEventListener('hashchange', () => route(false));
-
-// ---- pointer and keys on the stage ---------------------------------------------------------------------------------------------------------
-const tip = $('#tip'); let held = null;
-function hint(i, x = 0, y = 0) { tip.classList.toggle('on', i >= 0); plot.classList.toggle('hand', i >= 0); if (i < 0) return; const s = S[i], f = X.fn(s); tip.innerHTML = `<b>${esc(s.zh)}</b>${esc(s.by)}，把握 ${sure(s)}<br>${f ? `<span class="sci">${f}</span> ${FN[f].zh}` : '看法判不了'}，${stanceName(stance(s.F)).join('')}`; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = clamp(x + 16, 0, X.W - w) + 'px'; tip.style.top = (y + h + 24 > X.H ? Math.max(0, y - h - 14) : y + 18) + 'px'; }
-const where = e => { const b = plot.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-const drop = () => { if (held?.moved) { X.spin = false; plot.classList.remove('held'); draw(0); setTimeout(() => { held = null; }, 0); } else held = null; };
-plot.addEventListener('pointerdown', e => { if (e.button || e.target.closest('#back')) return; held = {x: e.clientX, y: e.clientY, moved: false}; });
-addEventListener('pointermove', e => {
-  if (held && e.pointerType === 'mouse' && !e.buttons) return drop(); // the button was let go outside the window
-  if (held && ball()) { const dx = e.clientX - held.x, dy = e.clientY - held.y, touch = e.pointerType !== 'mouse'; if (!held.moved && Math.hypot(dx, dy) > 5 && (!touch || Math.abs(dx) > Math.abs(dy))) { Object.assign(held, {moved: true, yaw: st.yaw, pitch: st.pitch, x: e.clientX, y: e.clientY}); turning++; air++; X.spin = true; plot.classList.remove('air'); plot.classList.add('held'); hint(-1); return; }
-    if (held.moved) { const r = Math.min(X.W, X.H) * .42; st.yaw = held.yaw + dx / r; st.pitch = clamp(held.pitch + (touch ? 0 : dy / r), -1.45, 1.45); spin(); } return; }
-  if (e.pointerType === 'mouse' && plot.contains(e.target)) { const [x, y] = where(e); hint(stage.at(x, y), x, y); } });
-addEventListener('pointerup', drop); addEventListener('pointercancel', drop); plot.addEventListener('pointerleave', () => hint(-1));
-plot.addEventListener('click', e => { if (held?.moved || e.target.closest('#back')) return; const m = e.target.closest('[data-fn],[data-lens],[data-pair]'); if (m) { if (m.dataset.fn) { st.zoom = st.zoom === m.dataset.fn ? null : m.dataset.fn; draw(); } else if (m.dataset.lens) lens(m.dataset.lens); else pair(+m.dataset.pair); return; }
-  const [x, y] = where(e), i = stage.at(x, y); if (i < 0) return; if (st.unit === 'p11' && !st.enter) walk(S[i].id); else if (S[i].id === st.sel) more(); else select(S[i].id); });
-function walk(id) { st.sel = id; card(); figure('six'); st.enter = true; [st.yaw, st.pitch] = facing(X.s.q); draw(); $('#live').textContent = `走进${X.s.zh}。`; } // step inside one jewel of the net
-$('#back').addEventListener('click', () => { st.zoom = null; st.enter = false; stop(); draw(); plot.focus({preventScroll: true}); });
-plot.addEventListener('keydown', e => { if (e.target !== plot) return; const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key]; if (e.key === 'Enter') { if (st.unit === 'p11' && !st.enter) walk(st.sel); else more(); return; }
-  if (e.key === ' ' && st.unit === 'p2') { e.preventDefault(); st.zoom = st.zoom ? null : X.home(X.s); draw(); return; } if (!d || scene?.dead) return; e.preventDefault(); if (!stage.rest || stage.fly) return; const a = stage.spot(X.i) || [X.W / 2, X.H / 2]; let best = null, m = 1e9;
-  for (const i of stage.order) { if (i === X.i) continue; const b = stage.spot(i), u = (b[0] - a[0]) * d[0] + (b[1] - a[1]) * d[1], v = Math.abs((b[0] - a[0]) * d[1]) + Math.abs((b[1] - a[1]) * d[0]); if (u < 3 || v > u * 1.6) continue; const c = u + v * 1.5; if (c < m) { m = c; best = i; } } if (best != null) select(S[best].id); });
-const pair = n => { st.pair = n; figure('twins'); draw(400); };
-
-// ---- everything else that can be pressed ------------------------------------------------------------------------------------------------------
-document.addEventListener('click', e => {
-  if (e.target.closest('#plot')) return; const t = e.target.closest('button,a,[data-step]'); if (!t) return; const d = t.dataset;
-  if (d.go) { e.preventDefault(); select(d.go); if (!t.closest('#more') && away()) more(); }
-  else if ('more' in d) more(); else if ('shut' in d) $('#more').close();
-  else if (d.dispute) { visit(t); st.j = +d.dispute; figure('disputes'); draw(); } else if (d.factor) { visit(t); st.factor = d.factor; figure('factors'); draw(); } else if (d.pair) { visit(t); pair(+d.pair); }
-  else if (d.hold) { visit(t); st.hold = d.hold; figure('threads'); } else if (d.shuffle) { visit(t); shuffle(+d.shuffle); } else if (d.lens) { visit(t); lens(d.lens, !FAIR.has(st.unit)); }
-  else if (d.look) { if (st.look !== d.look && matchMedia('(hover:none)').matches) { e.preventDefault(); st.look = d.look; proof(); } } else if (d.step && !e.target.closest('a')) follow(t.closest('.u').id, t); });
-const strand = g => { visit(g); st.strand = g.dataset.strand.split(',').map(Number); figure('threads'); draw(); };
-$('#f-threads').addEventListener('click', e => { const g = e.target.closest('[data-strand]'); if (g) strand(g); });
-$('#f-threads').addEventListener('keydown', e => { const g = e.target.closest('[data-strand]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); strand(g); } });
-$('#f-proof').addEventListener('pointerover', e => { const a = e.target.closest('[data-look]'); if (e.pointerType !== 'mouse' || !a || a.dataset.look === st.look) return; st.look = a.dataset.look; proof(); }); $('#f-proof').addEventListener('pointerleave', e => { if (st.look && e.pointerType === 'mouse') { st.look = null; proof(); } });
-$('#f-proof').addEventListener('focusin', e => { const a = e.target.closest('[data-look]'); if (a && a.matches(':focus-visible') && a.dataset.look !== st.look) { st.look = a.dataset.look; proof(); } });
-$('#lens').addEventListener('change', e => lens(e.target.value)); $('#you').addEventListener('input', reader); $('#you').addEventListener('submit', e => e.preventDefault());
-$('#more').addEventListener('click', e => { if (e.target === $('#more')) $('#more').close(); }); $('#more').addEventListener('close', () => { if (document.activeElement === document.body || $('#more').contains(document.activeElement)) $('#card [data-more]')?.focus({preventScroll: true}); });
-$('#names').innerHTML = S.flatMap(s => [s.zh, s.by]).filter((v, i, a) => a.indexOf(v) === i).map(v => `<option value="${esc(v)}">`).join('');
-const miss = t => { $('#miss').textContent = t; $('#miss').hidden = !t; if (t) $('#live').textContent = t; }, plain = t => t.toLowerCase().replace(/[\s·.,'’()（）—–-]/g, ''), keys = s => [s.zh, s.by, s.en, s.byEn, ...(AKA[s.id] || [])].map(plain), whose = s => { const by = s.by.replace(/（.*/, ''); return s.id === 'zhouyi' || s.zh.includes(by) ? s.zh : `${by}的${s.zh}`; };
-function seek(v, sureOfIt) { // a full name is taken at once unless it begins another one; Enter also takes a part of a name, or a phrase with a name in it. The kept come first each time
-  const t = plain(v); miss(''); if (!t) return; const tries = [k => k === t, ...(sureOfIt ? [k => k.includes(t), k => k.length > 1 && t.includes(k)] : [])], who = (L, ok) => L.filter(s => keys(s).some(ok)), ok = tries.find(ok => who(S, ok).length || who(O, ok).length); if (!ok) return sureOfIt && miss('没有这一家');
-  const s = who(S, ok)[0]; if (!sureOfIt && S.some(q => q !== s && keys(q).some(k => k !== t && k.startsWith(t)))) return; if (s) { select(s.id, true); $('#find').blur(); if (away()) more(); return; }
-  const out = who(O, ok).sort((a, b) => b.sure - a.sure), kin = who(S, k => k.includes(t)); miss(`${out.slice(0, 3).map(whose).join('、')}${out.length > 3 ? '等' : ''}${out.length > 1 ? '都' : ''}没有留下，把握${out.length > 1 ? '最高' : ''} ${sure(out[0])}。${kin.length ? `留下的有${kin.map(s => s.zh).join('、')}。` : ''}`); }
-for (const k of ['input', 'compositionend']) $('#find').addEventListener(k, e => { if (!e.isComposing) seek(e.target.value, false); }); $('#find').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) seek(e.target.value, true); }); $('#find').addEventListener('blur', () => miss(''));
-
-// ---- first paint -----------------------------------------------------------------------------------------------------------------------------
-$('#eight').innerHTML = FIG.eight(X); $$('.echo[data-echo]').forEach(p => p.insertAdjacentHTML('beforeend', `<button type="button" data-go="${p.dataset.echo}">${esc(by[p.dataset.echo].by)}</button>`));
-for (const id in PREMISE) if (PREMISE[id].length) $('#' + id).insertAdjacentHTML('beforeend', `<p class="by"><b>依</b>${PREMISE[id].map(k => `<a href="#${k}">${UNIT[k][0]}</a>`).join('')}</p>`);
-$$('#you input').forEach(e => { if (e.type === 'range') e.value = st.you.F[+e.id[1]]; else { const v = st.you.L[+e.name[1]]; e.checked = v != null && (e.value === '1') === v; } }); $('#found').innerHTML = FIG.you(X); $('#rows').innerHTML = FIG.table(X); $$('a[href^=http]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-const prompt = () => { $('#find').placeholder = innerWidth < 640 ? '找一家' : '找一家，比如 庄子'; }; tick('type'); theme(); card(); figure(...FIGS); proof(); rail(); prompt(); draw(0); route(true); read();
-let size = [plot.clientWidth, plot.clientHeight].join(), page = [innerWidth, innerHeight].join(); // the ball keeps turning when only the stage changes; the figures are drawn again only when the window does
-new ResizeObserver(() => { const p = [plot.clientWidth, plot.clientHeight].join(), w = [innerWidth, innerHeight].join(); if (p === size && w === page) return; if (p !== size) { if (X.spin) fitStage(); else draw(0); } size = p; if (w !== page) { page = w; figure(...FIGS); proof(); rail(); prompt(); read(); } }).observe(plot);
+// ---- every frame ---------------------------------------------------------------------------------------------------------------
+function theme() { const set = document.documentElement.dataset.theme; dark = set ? set === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; water.tint(dark ? NIGHT : DAY); const p = document.createElement('i'); body.append(p); const c = k => { p.style.color = `var(${k})`; return getComputedStyle(p).color; }; pen.serif = css('--serif'); ink = c('--ink'); gold = c('--gold'); p.remove(); shade(); }
+function size() { frame.page = frame.lines = ''; W = Math.max(1, innerWidth); H = Math.max(1, innerHeight); water.size(W, H); const k = Math.min(2, devicePixelRatio || 1); $('#threads').width = W * k; $('#threads').height = H * k; threads.k = k; const small = narrow.matches; spot = small ? {x: W / 2, y: H * .215, r: Math.min(W * .3, H * .135)} : {x: W * .58 * .5, y: H * .46, r: Math.min(W * .58 * .30, H * .295)}; $('#scene').style.height = ''; const box = $('#scene').getBoundingClientRect(); fig.style.height = box.height + 'px'; fig.width = box.width * k; fig.height = box.height * k; pen.k = k; pen.w = box.width; pen.h = box.height; size.type = type(); arrange(false); drift(1e12); if (view === 'idea') ring(); fly(1); }
+const bend = (c, a, b) => { const x = (a[0] + b[0]) / 2 + (b[1] - a[1]) * .12, y = (a[1] + b[1]) / 2 - (b[0] - a[0]) * .12; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(x, y, b[0], b[1]); c.stroke(); };
+const GROUND = { // what lies under the words in each gathering
+  all(c, at, show) { c.lineWidth = 1; for (const [a, b, n] of LINKS) if (at[a] && at[b]) { c.globalAlpha = (lit ? .05 : Math.min(.3, .05 + .045 * n)) * show; bend(c, at[a], at[b]); } },
+  gaze(c, at, show, t) { const [x, y, r] = held.heart; c.lineWidth = 1; held.pools.forEach((p, i) => { const X = p.x, Y = p.y + p.tall / 2, a = Math.atan2(Y - y, X - x), s = r * 1.12, L = Math.hypot(X - x, Y - y) - Math.min((p.broad / 2 + 12) / Math.max(.001, Math.abs(Math.cos(a))), (p.tall / 2 + 12) / Math.max(.001, Math.abs(Math.sin(a)))); if (L <= s + 6) return; c.globalAlpha = (lit === p.id ? .9 : .26) * show; c.strokeStyle = lit === p.id ? gold : ink; c.beginPath(); for (let k = 0; k <= 24; k++) { const q = s + (L - s) * k / 24, w = Math.sin(k / 24 * Math.PI) * Math.min(5, (L - s) / 26) * Math.sin(k * .5 - t * .6 + i); c[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q - Math.sin(a) * w, y + Math.sin(a) * q + Math.cos(a) * w); } c.stroke(); }); c.strokeStyle = ink; },
+  land(c, at, show, t) { const small = narrow.matches, a0 = small ? held.top + 4 : held.L, a1 = small ? held.low + 24 : held.R + 60; held.flows.forEach((f, i) => { for (let k = -3; k <= 3; k++) { c.globalAlpha = (.2 - .035 * Math.abs(k)) * show; c.lineWidth = 1; c.beginPath(); for (let j = 0; j <= 60; j++) { const s = j / 60, a = a0 + (a1 - a0) * s, d = f.mid + (small ? 0 : -4) + k * f.broad * .27 * (1 - .65 * Math.exp(-s * 5)) + Math.sin(s * 7 + i * 1.9 - t * .16 + k * .22) * f.broad * .1; c[j ? 'lineTo' : 'moveTo'](small ? d : a, small ? a : d); } c.stroke(); } }); c.globalAlpha = .3 * show; c.lineWidth = 1.1; for (const [a, b] of HEIRS) if (at[a] && at[b]) bend(c, at[a], at[b]); },
+  part(c, at, show, t) { c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.globalAlpha = (.24 - .07 * Math.abs(k)) * show; c.beginPath(); for (let j = 0; j <= 50; j++) { const s = j / 50, y = H * .12 + (held.low + 30 - H * .12) * s, w = 6 + 30 * s; c[j ? 'lineTo' : 'moveTo'](W / 2 + k * w * .5 + Math.sin(s * 6 - t * .2 + k * .3) * w * .5, y); } c.stroke(); } },
+};
+function veins(t) { const c = threads; c.setTransform(c.k, 0, 0, c.k, 0, 0); c.clearRect(0, 0, W, H); const show = view === 'all' ? Math.min(clamp((t - t0 / 1000) / 2.2 - .35, 0, 1), clamp((t - set0 / 1000 - setLong / 1000 * .55) / 1.1, 0, 1)) : 0, seen = view === 'all' ? clamp((t - t0 / 1000) / 2.2 - .35, 0, 1) : 0; if (!seen) return; const at = {}; for (const h of hubs) at[h] = water.project(node[h].at);
+  c.strokeStyle = ink; if (show) GROUND[mode](c, at, show, t);
+  const way = trail.map(hubOf).filter((h, i, a) => h !== a[i - 1]); c.strokeStyle = gold; c.lineWidth = 1.4; for (let i = Math.max(1, way.length - 10); i < way.length; i++) if (at[way[i]] && at[way[i - 1]]) { c.globalAlpha = (mode === 'all' ? .75 : .4) * show * (1 - (way.length - 1 - i) / 10); bend(c, at[way[i - 1]], at[way[i]]); } // the way walked so far, its older part fading
+  if (lit && at[lit]) { c.globalAlpha = .9 * seen; c.lineWidth = 1.2; const u = still.matches ? 1 : clamp((t - last) / 1.1, 0, 1); for (const k of answer(lit)) if (at[k]) { const L = Math.hypot(at[k][0] - at[lit][0], at[k][1] - at[lit][1]) * 1.1; c.setLineDash([L * ease(u), L * 2]); bend(c, at[lit], at[k]); } c.setLineDash([]); }
+  const near = lit ? new Set(answer(lit)) : null; for (const h of hubs) { const p = at[h]; if (!p) continue; const own = lit === h, mute = mode === 'part' && node[h].s.ax[part] == null; c.fillStyle = kin(h).some(k => been.has(k)) ? gold : ink; // where the reader has been turns to gold
+    c.globalAlpha = seen * (mute ? .25 : lit && !own && !near.has(h) ? .3 : .95); c.beginPath(); c.arc(p[0], p[1], own ? 4 : narrow.matches ? 2 : 2.6, 0, 7); c.fill(); c.globalAlpha *= .75; if (!narrow.matches && mode === 'all') for (const k of kin(h).slice(1)) { const q = water.project(node[k].at); if (q) { c.fillStyle = been.has(k) ? gold : ink; c.beginPath(); c.arc(q[0], q[1], been.has(k) ? 1.7 : 1.3, 0, 7); c.fill(); } } }
+  if (mode === 'all' && me.length === 6) { const q = [me[4] ? -.62 : .62, me[3] ? -.62 : .62], x = W / 2 + q[0] * W * .36, y = (held.top + held.low) / 2 + q[1] * (held.low - held.top) * .5; c.strokeStyle = gold; c.lineWidth = 1.5; for (const [r, a] of [[5, 1], [11 + 2 * Math.sin(t), .45]]) { c.globalAlpha = a * show; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } } }
+let idle = 0, was = 0; const disc = [0, 0, 1, 0]; function frame(ms) { if (view === 'kao' && ms - t0 > 3000) return void requestAnimationFrame(frame); const t = ms / 1000, dt = Math.min(1, t - was), toward = v => 1 - Math.exp(-dt * v), u = clamp((ms - t0) / long, 0, 1), k = ease(u), far = Math.hypot(to.cam[0] - from.cam[0], to.cam[2] - from.cam[2]); drift(ms); was = t;
+  water.cam = [0, 1, 2].map(i => i === 1 ? Math.exp(Math.log(from.cam[1]) * (1 - k) + Math.log(to.cam[1]) * k) + Math.sin(k * Math.PI) * Math.min(5, far * .05) : from.cam[i] + (to.cam[i] - from.cam[i]) * k); water.pitch = from.pitch + (to.pitch - from.pitch) * k;
+  if (!still.matches && t > idle) { idle = t + (view === 'gate' ? 6.5 : 11); if (view === 'gate') { water.drop([0, -8.5], .8, t); if (heard()) zither.pluck(10, 0, .2); } else if (view === 'idea' && now) water.drop(node[now].at, .55, t); }
+  const heart = view === 'all' && mode === 'gaze' && held.heart, aimAt = heart ? [heart[0], heart[1], heart[2]] : [spot.x, spot.y - (narrow.matches ? $('#idea').scrollTop : 0), spot.r * 1.08], want = view === 'idea' ? u < .55 ? .25 : 1 : heart && u > .7 ? .8 : 0, q = still.matches ? 1 : toward(2.1); disc[3] += (want - disc[3]) * q; const slide = disc[3] < .02 || still.matches || view === 'idea' && u === 1 && narrow.matches ? 1 : toward(3.6); for (let i = 0; i < 3; i++) disc[i] += (aimAt[i] - disc[i]) * slide;
+  water.moon = [(disc[0] * 2 - W) / H, (H - disc[1] * 2) / H, disc[2] * 2 / H, disc[3]]; if (still.matches) { const now = [water.cam, water.pitch, water.moon, W, H, dark].join(); if (now !== frame.was) { frame.was = now; water.draw(3); } } else water.draw(t);
+  if (view !== 'gate') for (const h of hubs) { const p = water.project(node[h].at), b = word[h]; if (!p) { b.style.visibility = 'hidden'; continue; } b.style.visibility = ''; b.style.fontSize = size.type.toFixed(2) + 'px'; b.style.transform = `translate(${p[0]}px,${p[1] - 12}px) translateX(-50%)`; }
+  if (!still.matches) { veins(t); if (view === 'idea' && now) draw(t); }
+  else { // with less motion asked for, a picture is drawn again only when something in it has changed
+    const lines = [water.cam, water.pitch, W, H, dark, view, mode, part, lit, trail.length, me, faces].join(), page = [now, view, fig.width, fig.height, Object.values(spot), dark, me, faces].join(); if (lines !== frame.lines || ms - Math.max(t0, set0 + setLong, last * 1000) < 6000) { frame.lines = lines; veins(t); } if (view === 'idea' && now && page !== frame.page) { frame.page = page; draw((STILL[now] ?? 11) - 5); } }
+  requestAnimationFrame(frame); }
+let faces = 0; document.fonts?.addEventListener('loadingdone', () => { faces++; }); // the letters in a picture may arrive after it
+const lean = Object.fromEntries(['root', 'know', 'self'].map((k, i) => [k, S.map(s => s.F[i]).sort((a, b) => a - b).map(f => clamp(f / 2, -1, 1))]));
+function draw(t) { const n = node[now], more = n.kind === 'ask' ? lean[now.slice(4)] : n.kind === 'cause' ? n.share : n.kind === 'mirror' ? me : null; if (FIGURE[now]) return figure(pen, now, t, spot, ink, gold, more);
+  figure(pen, 'way.' + wayOf(n.hub), t, {...spot, r: spot.r * .6}, ink, gold); stars(t); } // the way of attending in the middle, what it is tied to around it
+function stars(t) { const c = pen, L = node[now].ties.slice(0, narrow.matches ? 10 : 18), r = spot.r; c.setTransform(c.k, 0, 0, c.k, 0, 0); c.translate(spot.x, spot.y); c.font = `${narrow.matches ? 13 : 15}px ${c.serif}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.strokeStyle = c.fillStyle = ink;
+  L.forEach((q, i) => { const a = -Math.PI / 2 + i / L.length * Math.PI * 2 + (still.matches ? 0 : t * .012), R = r * (.76 + .1 * (i % 2)), x = Math.cos(a) * R, y = Math.sin(a) * R, o = r * .6; c.globalAlpha = .4; c.lineWidth = 1; c.beginPath(); c.moveTo(Math.cos(a) * o, Math.sin(a) * o); c.lineTo(x, y); c.stroke(); c.globalAlpha = .85; c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); c.fillText(node[q.id].word, x, y + (y < 0 ? -11 : 23)); }); }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); new MutationObserver(theme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']}); addEventListener('resize', () => { size(); if (view === 'idea' && now) ring(); });
+theme(); size(); route(true); requestAnimationFrame(frame);
